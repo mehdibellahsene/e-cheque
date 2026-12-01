@@ -49,6 +49,7 @@ pub struct OutOfRange(pub u32);
 pub struct Options {
     septante: bool,
     huitante: bool,
+    nonante: bool,
 }
 
 impl Options {
@@ -69,6 +70,15 @@ impl Options {
             ..self
         }
     }
+
+    /// Écrit « nonante » si `enabled`, « quatre-vingt-dix » sinon.
+    #[must_use]
+    pub const fn nonante(self, enabled: bool) -> Self {
+        Self {
+            nonante: enabled,
+            ..self
+        }
+    }
 }
 
 impl Default for Options {
@@ -76,6 +86,7 @@ impl Default for Options {
         Self {
             septante: true,
             huitante: true,
+            nonante: true,
         }
     }
 }
@@ -177,6 +188,9 @@ impl Speller {
                 format!("{QUATRE_VINGT}{}", plural_mark(position == Position::End))
             }
             81..=89 if !self.options.huitante => format!("{QUATRE_VINGT}-{}", simple(unit)),
+            90..=99 if !self.options.nonante => {
+                format!("{QUATRE_VINGT}-{}", self.below_hundred(10 + unit, position))
+            }
             _ if unit == 0 => tens_word(tens).to_owned(),
             _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
         }
