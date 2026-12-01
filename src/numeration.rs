@@ -44,7 +44,16 @@ pub const MAX: u32 = 999_999;
 #[error("{0} dépasse le plus grand nombre pris en charge ({MAX})")]
 pub struct OutOfRange(pub u32);
 
-/// Formes régionales des dizaines.
+/// Formes régionales des dizaines 70, 80 et 90.
+///
+/// Partir d'un préréglage, puis ajuster chaque forme si besoin :
+///
+/// ```
+/// use e_cheque::numeration::{Options, spell_with};
+///
+/// assert_eq!(spell_with(80, Options::FRANCE).unwrap(), "quatre-vingts");
+/// assert_eq!(spell_with(80, Options::FRANCE.huitante(true)).unwrap(), "huitante");
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Options {
     septante: bool,
@@ -103,16 +112,13 @@ impl Options {
 }
 
 impl Default for Options {
+    /// Forme suisse, conformément à l'énoncé.
     fn default() -> Self {
-        Self {
-            septante: true,
-            huitante: true,
-            nonante: true,
-        }
+        Self::SUISSE
     }
 }
 
-/// Écrit `number` en toutes lettres, de zéro à [`MAX`].
+/// Écrit `number` en toutes lettres, de zéro à [`MAX`], en forme suisse.
 ///
 /// # Exemple
 ///
