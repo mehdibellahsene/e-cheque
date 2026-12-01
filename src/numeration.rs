@@ -175,24 +175,52 @@ impl Speller {
 
     /// Écrit un nombre de 0 à 99, situé à `position` dans le nombre complet.
     fn below_hundred(&self, number: u32, position: Position) -> String {
-        let (tens, unit) = (number / 10, number % 10);
-        match number {
-            0..=16 => simple(number).to_owned(),
-            70..=79 if !self.options.septante => format!(
+        if number <= 16 {
+            return simple(number).to_owned();
+        }
+        let tens = self.tens(number);
+        match tens.rest {
+            0 => {
+                let plural = plural_mark(tens.multiplied && position == Position::End);
+                format!("{}{plural}", tens.word)
+            }
+            rest => format!(
                 "{}{}{}",
-                tens_word(6),
-                link(unit),
-                self.below_hundred(10 + unit, position)
+                tens.word,
+                link(rest, tens.multiplied),
+                self.below_hundred(rest, position)
             ),
-            80 if !self.options.huitante => {
-                format!("{QUATRE_VINGT}{}", plural_mark(position == Position::End))
-            }
-            81..=89 if !self.options.huitante => format!("{QUATRE_VINGT}-{}", simple(unit)),
-            90..=99 if !self.options.nonante => {
-                format!("{QUATRE_VINGT}-{}", self.below_hundred(10 + unit, position))
-            }
-            _ if unit == 0 => tens_word(tens).to_owned(),
-            _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
+        }
+    }
+
+    /// Décompose `number` (17 à 99) en dizaine et reste, selon les formes régionales choisies.
+    fn tens(&self, number: u32) -> Tens {
+        let options = self.options;
+        match number / 10 {
+            7 if !options.septante => Tens::new(tens_word(6), number - 60, false),
+            8 if !options.huitante => Tens::new(QUATRE_VINGT, number - 80, true),
+            9 if !options.nonante => Tens::new(QUATRE_VINGT, number - 80, true),
+            tens => Tens::new(tens_word(tens), number % 10, false),
+        }
+    }
+}
+
+/// Décomposition d'un nombre de 17 à 99 : un mot de dizaine suivi d'un reste.
+struct Tens {
+    /// Mot de la dizaine : « dix », « vingt », « soixante », « quatre-vingt »…
+    word: &'static str,
+    /// Reste écrit après la dizaine, de 0 à 19 (« soixante-douze », « quatre-vingt-dix »).
+    rest: u32,
+    /// « vingt » multiplié (quatre-vingt) : jamais de « et », et un « s » en fin de nombre.
+    multiplied: bool,
+}
+
+impl Tens {
+    const fn new(word: &'static str, rest: u32, multiplied: bool) -> Self {
+        Self {
+            word,
+            rest,
+            multiplied,
         }
     }
 }
@@ -203,9 +231,14 @@ fn plural_mark(applies: bool) -> &'static str {
     if applies { "s" } else { "" }
 }
 
-/// Liaison entre la dizaine et l'unité : « -et- » devant « un », un trait d'union sinon.
-fn link(unit: u32) -> &'static str {
-    if unit == 1 { "-et-" } else { "-" }
+/// Liaison entre la dizaine et son reste : « -et- » devant « un » et « onze », sauf après
+/// quatre-vingt ; un trait d'union sinon.
+fn link(rest: u32, multiplied: bool) -> &'static str {
+    if matches!(rest, 1 | 11) && !multiplied {
+        "-et-"
+    } else {
+        "-"
+    }
 }
 
 /// Mot d'un nombre simple (de zéro à seize).
