@@ -10,7 +10,18 @@ const SIMPLE_NUMBERS: [&str; 17] = [
 pub fn spell(number: u32) -> String {
     match number {
         0..=16 => simple(number).to_owned(),
-        _ => format!("{}-{}", simple(10), simple(number % 10)),
+        17..=19 => format!("{}-{}", simple(10), simple(number % 10)),
+        _ => [
+            "vingt",
+            "trente",
+            "quarante",
+            "cinquante",
+            "soixante",
+            "septante",
+            "huitante",
+            "nonante",
+        ][(number / 10 - 2) as usize]
+            .to_owned(),
     }
 }
 
