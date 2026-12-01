@@ -2,5 +2,9 @@
 
 /// Écrit `number` en toutes lettres.
 pub fn spell(number: u32) -> String {
-    todo!("écrire {number} en toutes lettres")
+    let words = [
+        "zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix",
+        "onze", "douze", "treize", "quatorze", "quinze", "seize",
+    ];
+    words[number as usize].to_string()
 }
