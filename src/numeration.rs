@@ -8,9 +8,13 @@ const SIMPLE_NUMBERS: [&str; 17] = [
 
 /// Écrit `number` en toutes lettres.
 pub fn spell(number: u32) -> String {
-    if number <= 16 {
-        SIMPLE_NUMBERS[number as usize].to_owned()
-    } else {
-        format!("dix-{}", SIMPLE_NUMBERS[(number - 10) as usize])
+    match number {
+        0..=16 => simple(number).to_owned(),
+        _ => format!("{}-{}", simple(10), simple(number % 10)),
     }
+}
+
+/// Mot d'un nombre simple (de zéro à seize).
+fn simple(number: u32) -> &'static str {
+    SIMPLE_NUMBERS[number as usize]
 }
