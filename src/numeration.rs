@@ -28,17 +28,17 @@ const THOUSAND: &str = "mille";
 pub fn spell(number: u32) -> String {
     let (thousands, rest) = (number / 1000, number % 1000);
     match thousands {
-        0 => below_thousand(rest),
+        0 => below_thousand(rest, true),
         _ => followed_by(scaled(thousands, THOUSAND), rest),
     }
 }
 
 /// Écrit un nombre de 0 à 999.
-fn below_thousand(number: u32) -> String {
+fn below_thousand(number: u32, ends_number: bool) -> String {
     let (hundreds, rest) = (number / 100, number % 100);
     match hundreds {
         0 => below_hundred(rest),
-        _ => followed_by(hundreds_word(hundreds, rest == 0), rest),
+        _ => followed_by(hundreds_word(hundreds, rest == 0 && ends_number), rest),
     }
 }
 
@@ -53,7 +53,7 @@ fn hundreds_word(hundreds: u32, round: bool) -> String {
 fn scaled(multiplier: u32, word: &str) -> String {
     match multiplier {
         1 => word.to_owned(),
-        _ => format!("{} {word}", simple(multiplier)),
+        _ => format!("{} {word}", below_thousand(multiplier, false)),
     }
 }
 
@@ -71,7 +71,7 @@ fn below_hundred(number: u32) -> String {
 fn followed_by(head: String, rest: u32) -> String {
     match rest {
         0 => head,
-        _ => format!("{head} {}", below_thousand(rest)),
+        _ => format!("{head} {}", below_thousand(rest, true)),
     }
 }
 
