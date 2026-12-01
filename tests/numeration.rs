@@ -28,3 +28,24 @@ fn spell_seventeen_to_nineteen_as_ten_plus_unit() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_round_tens_in_swiss_form() {
+    // Arrange
+    let expected = [
+        "vingt",
+        "trente",
+        "quarante",
+        "cinquante",
+        "soixante",
+        "septante",
+        "huitante",
+        "nonante",
+    ];
+
+    // Act
+    let actual: Vec<String> = (2..=9).map(|tens| spell(tens * 10)).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
