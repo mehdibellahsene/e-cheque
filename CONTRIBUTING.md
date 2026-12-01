@@ -42,6 +42,14 @@ Le projet suit le cycle TDD : **Red** (écrire un test qui échoue), **Green** (
 pour que tous les tests passent), **Refactor** (remanier sans casser les tests). Un bug signalé
 commence toujours par un test qui le reproduit.
 
+Chaque phase fait l'objet d'un commit, marqué à la fin de son titre :
+
+```text
+test(numeration): épelle les nombres de 0 à 16 [red]
+feat(numeration): épelle les nombres de 0 à 16 [green]
+refactor(numeration): extrait la table des nombres simples [refactor]
+```
+
 - **Organisation** : les tests vivent dans `tests/`, un fichier par module testé
   (`tests/<module>.rs`). Ils n'utilisent que l'API publique et testent le comportement,
   pas l'implémentation.
@@ -52,6 +60,9 @@ commence toujours par un test qui le reproduit.
   fichiers ou à l'horloge. Ces dépendances sont injectées via un trait et remplacées par un
   *stub* (réponses prédéfinies) ou un *mock* (vérification des interactions).
 - **Rapides** : la suite complète s'exécute en quelques secondes.
+- **Propriétés** : quand une règle vaut pour toute une famille d'entrées, elle s'écrit aussi
+  comme propriété `proptest`, vérifiée sur des entrées tirées au hasard
+  (`tests/<module>_properties.rs`).
 
 ## Règles de code
 

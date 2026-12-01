@@ -10,6 +10,11 @@ le [versionnage sémantique](https://semver.org/lang/fr/).
 ### Ajouté
 
 - CLI `e-cheque <PORT> [DEBIT]` : interroge la caisse et affiche la date et le montant du chèque.
+- Module `numeration` : `spell()` et `spell_with()` écrivent les nombres de 0 à 999 999 en toutes
+  lettres, avec les formes suisse (par défaut), belge ou de France, et refusent les nombres
+  plus grands (`OutOfRange`). Développé en TDD, un commit par phase.
+- Tests de propriétés (`proptest`) du module `numeration`, qui tuent à eux seuls tous ses
+  mutants.
 - Module `pos_communicator` : `PosCommunicator::fetch_cheque_data` interroge la caisse et
   valide la date et le montant. Code généré par un LLM à partir de
   [`docs/prompts/etape-2-generation.md`](docs/prompts/etape-2-generation.md).

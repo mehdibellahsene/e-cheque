@@ -4,8 +4,12 @@
 [![Licence : MIT OR Apache-2.0](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-blue.svg)](#licence)
 [![MSRV](https://img.shields.io/badge/MSRV-1.85-orange.svg)](https://blog.rust-lang.org/2025/02/20/Rust-1.85.0/)
 
-Module de communication avec la caisse (POS) permettant à un périphérique de lecture de chèques
-de récupérer la date et le montant de la transaction en cours.
+Bibliothèque Rust pour un périphérique de lecture de chèques :
+
+- **`pos_communicator`** : dialogue avec la caisse (POS) pour récupérer la date et le montant de
+  la transaction en cours ;
+- **`numeration`** : écriture des nombres en toutes lettres, en français, pour libeller les
+  montants (formes suisse, belge et de France).
 
 La démarche de test et les choix techniques sont détaillés dans le
 [rapport de l'atelier](docs/rapport-atelier-2.pdf).
@@ -22,6 +26,32 @@ Le périphérique dialogue avec la caisse via une liaison série (port COM / flu
 | Caisse → périphérique | `ERR_BUSY\n`             | Caisse occupée                         |
 
 Toute trame malformée, vide ou absente (timeout) est traitée comme une erreur.
+
+## Numération
+
+`spell()` écrit un nombre de 0 à 999 999 en toutes lettres, en forme suisse par défaut ;
+`spell_with()` accepte d'autres formes régionales, préréglées ou ajustées une à une.
+
+```rust
+use e_cheque::numeration::{Options, spell, spell_with};
+
+assert_eq!(spell(321).unwrap(), "trois cent vingt-et-un");
+assert_eq!(spell(80_080).unwrap(), "huitante mille huitante");
+assert_eq!(spell_with(80_080, Options::FRANCE).unwrap(), "quatre-vingt mille quatre-vingts");
+assert_eq!(spell_with(71, Options::BELGIQUE).unwrap(), "septante-et-un");
+assert!(spell(1_000_000).is_err());
+```
+
+| Forme | 70 | 80 | 90 |
+| --- | --- | --- | --- |
+| `Options::SUISSE` (défaut) | septante | huitante | nonante |
+| `Options::BELGIQUE` | septante | quatre-vingts | nonante |
+| `Options::FRANCE` | soixante-dix | quatre-vingts | quatre-vingt-dix |
+
+Le module a été développé en TDD : chaque itération compte un commit par phase, marqué
+`[red]`, `[green]` ou `[refactor]` (`git log --oneline -- src/numeration.rs`). Ses tests de
+propriétés (`tests/numeration_properties.rs`, avec [proptest](https://docs.rs/proptest))
+vérifient les règles de la langue sur des milliers de nombres tirés au hasard.
 
 ## Démarrage rapide
 
@@ -90,8 +120,9 @@ mutant survit.
 ├── src/
 │   ├── lib.rs               # Racine de la bibliothèque
 │   ├── pos_communicator.rs  # Dialogue avec la caisse (PosCommunicator)
+│   ├── numeration.rs        # Nombres en toutes lettres (spell, spell_with)
 │   └── main.rs              # CLI : interroge la caisse et affiche le chèque
-├── tests/            # Tests en boîte noire, un fichier par module testé
+├── tests/            # Tests en boîte noire (un fichier par module) et tests de propriétés
 ├── docs/            # Rapport de l'atelier et prompts de génération de code
 ├── .github/          # CI, Dependabot, modèles d'issue et de pull request
 └── Cargo.toml
