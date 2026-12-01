@@ -24,6 +24,9 @@ const HUNDRED: &str = "cent";
 /// Mot du millier.
 const THOUSAND: &str = "mille";
 
+/// Forme vigésimale de quatre-vingts, sans sa marque du pluriel.
+const QUATRE_VINGT: &str = "quatre-vingt";
+
 /// Place d'un groupe de trois chiffres dans le nombre, qui décide de l'accord de « cent ».
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Position {
@@ -134,7 +137,7 @@ impl Speller {
     /// Mot de la centaine, avec un « s » si elle est multipliée et termine le nombre
     /// (« deux cents »).
     fn hundreds_word(&self, hundreds: u32, round: bool) -> String {
-        let plural = if round && hundreds > 1 { "s" } else { "" };
+        let plural = plural_mark(round && hundreds > 1);
         format!("{}{plural}", self.scaled(hundreds, HUNDRED))
     }
 
@@ -170,13 +173,20 @@ impl Speller {
                 link(unit),
                 self.below_hundred(10 + unit, position)
             ),
-            80 if !self.options.huitante && position == Position::End => "quatre-vingts".to_owned(),
-            80 if !self.options.huitante => "quatre-vingt".to_owned(),
-            81..=89 if !self.options.huitante => format!("quatre-vingt-{}", simple(unit)),
+            80 if !self.options.huitante => {
+                format!("{QUATRE_VINGT}{}", plural_mark(position == Position::End))
+            }
+            81..=89 if !self.options.huitante => format!("{QUATRE_VINGT}-{}", simple(unit)),
             _ if unit == 0 => tens_word(tens).to_owned(),
             _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
         }
     }
+}
+
+/// Marque du pluriel de « cent » et « vingt », présente seulement quand le mot est multiplié et
+/// termine le nombre.
+fn plural_mark(applies: bool) -> &'static str {
+    if applies { "s" } else { "" }
 }
 
 /// Liaison entre la dizaine et l'unité : « -et- » devant « un », un trait d'union sinon.
