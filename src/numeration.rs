@@ -25,7 +25,9 @@ const HUNDRED: &str = "cent";
 pub fn spell(number: u32) -> String {
     match number {
         0..=99 => below_hundred(number),
-        _ => followed_by(HUNDRED.to_owned(), number % 100),
+        100..=199 => followed_by(HUNDRED.to_owned(), number % 100),
+        _ if number % 100 == 0 => format!("{} {HUNDRED}s", simple(number / 100)),
+        _ => followed_by(format!("{} {HUNDRED}", simple(number / 100)), number % 100),
     }
 }
 
