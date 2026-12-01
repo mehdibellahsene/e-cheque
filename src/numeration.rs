@@ -24,6 +24,7 @@ pub fn spell(number: u32) -> String {
     match number {
         0..=16 => simple(number).to_owned(),
         _ if unit == 0 => tens_word(tens).to_owned(),
+        _ if unit == 1 => format!("{}-et-un", tens_word(tens)),
         _ => format!("{}-{}", tens_word(tens), simple(unit)),
     }
 }
