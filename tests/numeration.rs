@@ -284,3 +284,54 @@ fn spell_nineties_as_quatre_vingt_dix_when_nonante_is_disabled() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn france_preset_uses_soixante_dix_quatre_vingts_and_quatre_vingt_dix() {
+    // Arrange
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (71, "soixante-et-onze"),
+        (80, "quatre-vingts"),
+        (97, "quatre-vingt-dix-sept"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers
+        .into_iter()
+        .map(|number| spelled_with(number, Options::FRANCE))
+        .collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn belgium_preset_uses_septante_quatre_vingts_and_nonante() {
+    // Arrange
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (71, "septante-et-un"),
+        (80, "quatre-vingts"),
+        (97, "nonante-sept"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers
+        .into_iter()
+        .map(|number| spelled_with(number, Options::BELGIQUE))
+        .collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
+
+#[test]
+fn default_options_are_the_swiss_preset() {
+    // Act
+    let options = Options::default();
+
+    // Assert
+    assert_eq!(options, Options::SUISSE);
+}
