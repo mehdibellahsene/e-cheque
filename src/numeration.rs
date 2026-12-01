@@ -23,12 +23,27 @@ const HUNDRED: &str = "cent";
 
 /// Écrit `number` en toutes lettres.
 pub fn spell(number: u32) -> String {
-    match number {
-        0..=99 => below_hundred(number),
-        100..=199 => followed_by(HUNDRED.to_owned(), number % 100),
-        _ if number % 100 == 0 => format!("{} {HUNDRED}s", simple(number / 100)),
-        _ => followed_by(format!("{} {HUNDRED}", simple(number / 100)), number % 100),
+    below_thousand(number)
+}
+
+/// Écrit un nombre de 0 à 999.
+fn below_thousand(number: u32) -> String {
+    let (hundreds, rest) = (number / 100, number % 100);
+    match hundreds {
+        0 => below_hundred(rest),
+        _ => followed_by(hundreds_word(hundreds, rest == 0), rest),
     }
+}
+
+/// Mot de la centaine : « cent », « deux cent »… avec un « s » si la centaine est pile et
+/// multipliée (« deux cents »).
+fn hundreds_word(hundreds: u32, round: bool) -> String {
+    let multiplier = match hundreds {
+        1 => String::new(),
+        _ => format!("{} ", simple(hundreds)),
+    };
+    let plural = if round && hundreds > 1 { "s" } else { "" };
+    format!("{multiplier}{HUNDRED}{plural}")
 }
 
 /// Écrit un nombre de 0 à 99.
