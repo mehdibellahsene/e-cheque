@@ -22,6 +22,8 @@ const TENS: [&str; 8] = [
 pub fn spell(number: u32) -> String {
     let (tens, unit) = (number / 10, number % 10);
     match number {
+        100 => "cent".to_owned(),
+        101..=199 => format!("cent {}", spell(number - 100)),
         0..=16 => simple(number).to_owned(),
         _ if unit == 0 => tens_word(tens).to_owned(),
         _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
