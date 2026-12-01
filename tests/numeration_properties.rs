@@ -7,6 +7,11 @@
 use e_cheque::numeration::spell;
 use proptest::prelude::*;
 
+/// Écrit `number` en toutes lettres : point d'appel unique du module dans ces tests.
+fn spelled(number: u32) -> String {
+    spell(number)
+}
+
 proptest! {
     /// Un nombre d'au moins mille s'écrit : ses milliers, une espace, puis ses trois derniers
     /// chiffres.
@@ -19,17 +24,17 @@ proptest! {
         let number = thousands * 1000 + rest;
 
         // Act
-        let words = spell(number);
+        let words = spelled(number);
 
         // Assert
-        prop_assert_eq!(words, format!("{} {}", spell(thousands * 1000), spell(rest)));
+        prop_assert_eq!(words, format!("{} {}", spelled(thousands * 1000), spelled(rest)));
     }
 
     /// « cent » reste invariable devant « mille » : « deux cent mille ».
     #[test]
     fn hundreds_before_thousand_never_take_plural(thousands in 1u32..1000) {
         // Act
-        let words = spell(thousands * 1000);
+        let words = spelled(thousands * 1000);
 
         // Assert
         prop_assert!(!words.contains("cents"), "{words}");

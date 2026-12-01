@@ -2,6 +2,11 @@
 
 use e_cheque::numeration::spell;
 
+/// Écrit `number` en toutes lettres : point d'appel unique du module dans ces tests.
+fn spelled(number: u32) -> String {
+    spell(number)
+}
+
 #[test]
 fn spell_numbers_from_zero_to_sixteen() {
     // Arrange
@@ -11,7 +16,7 @@ fn spell_numbers_from_zero_to_sixteen() {
     ];
 
     // Act
-    let actual: Vec<String> = (0..=16).map(spell).collect();
+    let actual: Vec<String> = (0..=16).map(spelled).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -23,7 +28,7 @@ fn spell_seventeen_to_nineteen_as_ten_plus_unit() {
     let expected = ["dix-sept", "dix-huit", "dix-neuf"];
 
     // Act
-    let actual: Vec<String> = (17..=19).map(spell).collect();
+    let actual: Vec<String> = (17..=19).map(spelled).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -44,7 +49,7 @@ fn spell_round_tens_in_swiss_form() {
     ];
 
     // Act
-    let actual: Vec<String> = (2..=9).map(|tens| spell(tens * 10)).collect();
+    let actual: Vec<String> = (2..=9).map(|tens| spelled(tens * 10)).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -67,7 +72,7 @@ fn spell_compound_tens_with_hyphen() {
     .unzip();
 
     // Act
-    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+    let actual: Vec<String> = numbers.into_iter().map(spelled).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -88,7 +93,7 @@ fn spell_tens_ending_with_one_using_et_un() {
     ];
 
     // Act
-    let actual: Vec<String> = (2..=9).map(|tens| spell(tens * 10 + 1)).collect();
+    let actual: Vec<String> = (2..=9).map(|tens| spelled(tens * 10 + 1)).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -110,7 +115,7 @@ fn spell_one_hundred_to_one_hundred_ninety_nine() {
     .unzip();
 
     // Act
-    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+    let actual: Vec<String> = numbers.into_iter().map(spelled).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -132,7 +137,7 @@ fn spell_hundreds_with_plural_only_when_round() {
     .unzip();
 
     // Act
-    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+    let actual: Vec<String> = numbers.into_iter().map(spelled).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -155,7 +160,7 @@ fn spell_thousands_from_one_to_nine() {
     .unzip();
 
     // Act
-    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+    let actual: Vec<String> = numbers.into_iter().map(spelled).collect();
 
     // Assert
     assert_eq!(actual, expected);
@@ -181,7 +186,7 @@ fn spell_tens_and_hundreds_of_thousands() {
     .unzip();
 
     // Act
-    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+    let actual: Vec<String> = numbers.into_iter().map(spelled).collect();
 
     // Assert
     assert_eq!(actual, expected);
