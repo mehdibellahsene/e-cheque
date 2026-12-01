@@ -72,3 +72,24 @@ fn spell_compound_tens_with_hyphen() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_tens_ending_with_one_using_et_un() {
+    // Arrange
+    let expected = [
+        "vingt-et-un",
+        "trente-et-un",
+        "quarante-et-un",
+        "cinquante-et-un",
+        "soixante-et-un",
+        "septante-et-un",
+        "huitante-et-un",
+        "nonante-et-un",
+    ];
+
+    // Act
+    let actual: Vec<String> = (2..=9).map(|tens| spell(tens * 10 + 1)).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
