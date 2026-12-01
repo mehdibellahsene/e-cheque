@@ -87,63 +87,75 @@ pub fn spell_with(number: u32, options: Options) -> Result<String, OutOfRange> {
     if number > MAX {
         return Err(OutOfRange(number));
     }
-    let (thousands, rest) = (number / 1000, number % 1000);
-    Ok(match thousands {
-        0 => below_thousand(rest, Position::End, options),
-        _ => followed_by(scaled(thousands, THOUSAND, options), rest, options),
-    })
+    Ok(Speller { options }.number(number))
 }
 
-/// Écrit un nombre de 0 à 999, situé à `position` dans le nombre complet.
-fn below_thousand(number: u32, position: Position, options: Options) -> String {
-    let (hundreds, rest) = (number / 100, number % 100);
-    let round = rest == 0 && position == Position::End;
-    match hundreds {
-        0 => below_hundred(rest, options),
-        _ => followed_by(hundreds_word(hundreds, round, options), rest, options),
+/// Écrit les nombres en appliquant des options régionales.
+struct Speller {
+    options: Options,
+}
+
+impl Speller {
+    /// Écrit un nombre de 0 à [`MAX`].
+    fn number(&self, number: u32) -> String {
+        let (thousands, rest) = (number / 1000, number % 1000);
+        match thousands {
+            0 => self.below_thousand(rest, Position::End),
+            _ => self.followed_by(self.scaled(thousands, THOUSAND), rest),
+        }
     }
-}
 
-/// Mot de la centaine, avec un « s » si elle est multipliée et termine le nombre
-/// (« deux cents »).
-fn hundreds_word(hundreds: u32, round: bool, options: Options) -> String {
-    let plural = if round && hundreds > 1 { "s" } else { "" };
-    format!("{}{plural}", scaled(hundreds, HUNDRED, options))
-}
-
-/// `word` précédé de son multiplicateur, omis quand il vaut un : « cent », « deux cent »,
-/// « mille », « trois mille ».
-fn scaled(multiplier: u32, word: &str, options: Options) -> String {
-    match multiplier {
-        1 => word.to_owned(),
-        _ => format!(
-            "{} {word}",
-            below_thousand(multiplier, Position::BeforeThousand, options)
-        ),
+    /// Écrit un nombre de 0 à 999, situé à `position` dans le nombre complet.
+    fn below_thousand(&self, number: u32, position: Position) -> String {
+        let (hundreds, rest) = (number / 100, number % 100);
+        let round = rest == 0 && position == Position::End;
+        match hundreds {
+            0 => self.below_hundred(rest),
+            _ => self.followed_by(self.hundreds_word(hundreds, round), rest),
+        }
     }
-}
 
-/// Écrit un nombre de 0 à 99.
-fn below_hundred(number: u32, options: Options) -> String {
-    let (tens, unit) = (number / 10, number % 10);
-    match number {
-        0..=16 => simple(number).to_owned(),
-        70..=79 if !options.septante => format!(
-            "{}{}{}",
-            tens_word(6),
-            link(unit),
-            below_hundred(10 + unit, options)
-        ),
-        _ if unit == 0 => tens_word(tens).to_owned(),
-        _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
+    /// Mot de la centaine, avec un « s » si elle est multipliée et termine le nombre
+    /// (« deux cents »).
+    fn hundreds_word(&self, hundreds: u32, round: bool) -> String {
+        let plural = if round && hundreds > 1 { "s" } else { "" };
+        format!("{}{plural}", self.scaled(hundreds, HUNDRED))
     }
-}
 
-/// Ajoute à `head` le reste `rest` (de 0 à 999), séparé par une espace, sauf s'il est nul.
-fn followed_by(head: String, rest: u32, options: Options) -> String {
-    match rest {
-        0 => head,
-        _ => format!("{head} {}", below_thousand(rest, Position::End, options)),
+    /// `word` précédé de son multiplicateur, omis quand il vaut un : « cent », « deux cent »,
+    /// « mille », « trois mille ».
+    fn scaled(&self, multiplier: u32, word: &str) -> String {
+        match multiplier {
+            1 => word.to_owned(),
+            _ => format!(
+                "{} {word}",
+                self.below_thousand(multiplier, Position::BeforeThousand)
+            ),
+        }
+    }
+
+    /// Ajoute à `head` le reste `rest` (de 0 à 999), séparé par une espace, sauf s'il est nul.
+    fn followed_by(&self, head: String, rest: u32) -> String {
+        match rest {
+            0 => head,
+            _ => format!("{head} {}", self.below_thousand(rest, Position::End)),
+        }
+    }
+
+    /// Écrit un nombre de 0 à 99.
+    fn below_hundred(&self, number: u32) -> String {
+        let (tens, unit) = (number / 10, number % 10);
+        match number {
+            0..=16 => simple(number).to_owned(),
+            70..=79 if !self.options.septante => format!(
+                "{}{}{}",
+                tens_word(6),
+                link(unit),
+                self.below_hundred(10 + unit)
+            ),
+            _ if unit == 0 => tens_word(tens).to_owned(),
+            _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
+        }
     }
 }
 
