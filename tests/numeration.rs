@@ -1,6 +1,6 @@
 //! Tests de [`e_cheque::numeration`].
 
-use e_cheque::numeration::spell;
+use e_cheque::numeration::{OutOfRange, spell};
 
 /// Écrit `number` en toutes lettres : point d'appel unique du module dans ces tests.
 fn spelled(number: u32) -> String {
@@ -190,4 +190,13 @@ fn spell_tens_and_hundreds_of_thousands() {
 
     // Assert
     assert_eq!(actual, expected);
+}
+
+#[test]
+fn spell_rejects_numbers_beyond_999_999() {
+    // Act
+    let result = spell(1_000_000);
+
+    // Assert
+    assert_eq!(result, Err(OutOfRange(1_000_000)));
 }

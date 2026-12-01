@@ -4,7 +4,7 @@
 //! des centaines de nombres tirés au hasard ; en cas d'échec, le contre-exemple est réduit au
 //! plus simple.
 
-use e_cheque::numeration::spell;
+use e_cheque::numeration::{OutOfRange, spell};
 use proptest::prelude::*;
 
 /// Écrit `number` en toutes lettres : point d'appel unique du module dans ces tests.
@@ -38,5 +38,15 @@ proptest! {
 
         // Assert
         prop_assert!(!words.contains("cents"), "{words}");
+    }
+
+    /// Tout nombre au-delà de 999 999 est refusé.
+    #[test]
+    fn numbers_beyond_limit_are_rejected(number in 1_000_000u32..) {
+        // Act
+        let result = spell(number);
+
+        // Assert
+        prop_assert_eq!(result, Err(OutOfRange(number)));
     }
 }
