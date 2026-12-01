@@ -1,10 +1,15 @@
 //! Tests de [`e_cheque::numeration`].
 
-use e_cheque::numeration::{OutOfRange, spell};
+use e_cheque::numeration::{Options, OutOfRange, spell, spell_with};
 
 /// Écrit `number` en toutes lettres : point d'appel unique du module dans ces tests.
 fn spelled(number: u32) -> String {
     spell(number).expect("nombre dans les limites")
+}
+
+/// Écrit `number` en toutes lettres avec les `options` régionales.
+fn spelled_with(number: u32, options: Options) -> String {
+    spell_with(number, options).expect("nombre dans les limites")
 }
 
 #[test]
@@ -199,4 +204,30 @@ fn spell_rejects_numbers_beyond_999_999() {
 
     // Assert
     assert_eq!(result, Err(OutOfRange(1_000_000)));
+}
+
+#[test]
+fn spell_seventies_as_soixante_dix_when_septante_is_disabled() {
+    // Arrange
+    let options = Options::default().septante(false);
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (70, "soixante-dix"),
+        (71, "soixante-et-onze"),
+        (72, "soixante-douze"),
+        (77, "soixante-dix-sept"),
+        (79, "soixante-dix-neuf"),
+        (170, "cent soixante-dix"),
+        (71_000, "soixante-et-onze mille"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers
+        .into_iter()
+        .map(|number| spelled_with(number, options))
+        .collect();
+
+    // Assert
+    assert_eq!(actual, expected);
 }
