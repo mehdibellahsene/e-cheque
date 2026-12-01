@@ -33,13 +33,29 @@ enum Position {
     BeforeThousand,
 }
 
+/// Plus grand nombre que le module sait écrire.
+pub const MAX: u32 = 999_999;
+
 /// Nombre trop grand pour être écrit en toutes lettres.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("{0} dépasse le plus grand nombre pris en charge ({MAX})")]
 pub struct OutOfRange(pub u32);
 
-/// Écrit `number` en toutes lettres.
+/// Écrit `number` en toutes lettres, de zéro à [`MAX`].
+///
+/// # Exemple
+///
+/// ```
+/// use e_cheque::numeration::spell;
+///
+/// assert_eq!(spell(321).unwrap(), "trois cent vingt-et-un");
+/// ```
+///
+/// # Errors
+///
+/// Retourne [`OutOfRange`] si `number` dépasse [`MAX`].
 pub fn spell(number: u32) -> Result<String, OutOfRange> {
-    if number > 999_999 {
+    if number > MAX {
         return Err(OutOfRange(number));
     }
     let (thousands, rest) = (number / 1000, number % 1000);
