@@ -160,3 +160,29 @@ fn spell_thousands_from_one_to_nine() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_tens_and_hundreds_of_thousands() {
+    // Arrange
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (10_000, "dix mille"),
+        (21_000, "vingt-et-un mille"),
+        (80_000, "huitante mille"),
+        (100_000, "cent mille"),
+        (101_101, "cent un mille cent un"),
+        (200_000, "deux cent mille"),
+        (300_300, "trois cent mille trois cents"),
+        (
+            999_999,
+            "neuf cent nonante-neuf mille neuf cent nonante-neuf",
+        ),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}

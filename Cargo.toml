@@ -19,3 +19,4 @@ unsafe_code = "forbid"
 
 [dev-dependencies]
 mockall = "0.15.0"
+proptest = "1.11.0"
