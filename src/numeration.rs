@@ -21,21 +21,15 @@ const TENS: [&str; 8] = [
 /// Mot de la centaine.
 const HUNDRED: &str = "cent";
 
+/// Mot du millier.
+const THOUSAND: &str = "mille";
+
 /// Écrit `number` en toutes lettres.
 pub fn spell(number: u32) -> String {
     let (thousands, rest) = (number / 1000, number % 1000);
     match thousands {
         0 => below_thousand(rest),
-        _ => {
-            let head = match thousands {
-                1 => "mille".to_owned(),
-                _ => format!("{} mille", simple(thousands)),
-            };
-            match rest {
-                0 => head,
-                _ => format!("{head} {}", below_thousand(rest)),
-            }
-        }
+        _ => followed_by(scaled(thousands, THOUSAND), rest),
     }
 }
 
@@ -48,15 +42,19 @@ fn below_thousand(number: u32) -> String {
     }
 }
 
-/// Mot de la centaine : « cent », « deux cent »… avec un « s » si la centaine est pile et
-/// multipliée (« deux cents »).
+/// Mot de la centaine, avec un « s » si elle est pile et multipliée (« deux cents »).
 fn hundreds_word(hundreds: u32, round: bool) -> String {
-    let multiplier = match hundreds {
-        1 => String::new(),
-        _ => format!("{} ", simple(hundreds)),
-    };
     let plural = if round && hundreds > 1 { "s" } else { "" };
-    format!("{multiplier}{HUNDRED}{plural}")
+    format!("{}{plural}", scaled(hundreds, HUNDRED))
+}
+
+/// `word` précédé de son multiplicateur, omis quand il vaut un : « cent », « deux cent »,
+/// « mille », « trois mille ».
+fn scaled(multiplier: u32, word: &str) -> String {
+    match multiplier {
+        1 => word.to_owned(),
+        _ => format!("{} {word}", simple(multiplier)),
+    }
 }
 
 /// Écrit un nombre de 0 à 99.
@@ -69,11 +67,11 @@ fn below_hundred(number: u32) -> String {
     }
 }
 
-/// Ajoute à `head` le reste `rest` (de 0 à 99), séparé par une espace, sauf s'il est nul.
+/// Ajoute à `head` le reste `rest` (de 0 à 999), séparé par une espace, sauf s'il est nul.
 fn followed_by(head: String, rest: u32) -> String {
     match rest {
         0 => head,
-        _ => format!("{head} {}", below_hundred(rest)),
+        _ => format!("{head} {}", below_thousand(rest)),
     }
 }
 
