@@ -4,7 +4,7 @@ use e_cheque::numeration::{OutOfRange, spell};
 
 /// Écrit `number` en toutes lettres : point d'appel unique du module dans ces tests.
 fn spelled(number: u32) -> String {
-    spell(number)
+    spell(number).expect("nombre dans les limites")
 }
 
 #[test]

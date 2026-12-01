@@ -33,13 +33,20 @@ enum Position {
     BeforeThousand,
 }
 
+/// Nombre trop grand pour être écrit en toutes lettres.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OutOfRange(pub u32);
+
 /// Écrit `number` en toutes lettres.
-pub fn spell(number: u32) -> String {
+pub fn spell(number: u32) -> Result<String, OutOfRange> {
+    if number > 999_999 {
+        return Err(OutOfRange(number));
+    }
     let (thousands, rest) = (number / 1000, number % 1000);
-    match thousands {
+    Ok(match thousands {
         0 => below_thousand(rest, Position::End),
         _ => followed_by(scaled(thousands, THOUSAND), rest),
-    }
+    })
 }
 
 /// Écrit un nombre de 0 à 999, situé à `position` dans le nombre complet.
