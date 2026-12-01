@@ -115,3 +115,25 @@ fn spell_one_hundred_to_one_hundred_ninety_nine() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_hundreds_with_plural_only_when_round() {
+    // Arrange
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (200, "deux cents"),
+        (201, "deux cent un"),
+        (300, "trois cents"),
+        (321, "trois cent vingt-et-un"),
+        (580, "cinq cent huitante"),
+        (900, "neuf cents"),
+        (999, "neuf cent nonante-neuf"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
