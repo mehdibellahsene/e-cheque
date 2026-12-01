@@ -24,9 +24,13 @@ pub fn spell(number: u32) -> String {
     match number {
         0..=16 => simple(number).to_owned(),
         _ if unit == 0 => tens_word(tens).to_owned(),
-        _ if unit == 1 => format!("{}-et-un", tens_word(tens)),
-        _ => format!("{}-{}", tens_word(tens), simple(unit)),
+        _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
     }
+}
+
+/// Liaison entre la dizaine et l'unité : « -et- » devant « un », un trait d'union sinon.
+fn link(unit: u32) -> &'static str {
+    if unit == 1 { "-et-" } else { "-" }
 }
 
 /// Mot d'un nombre simple (de zéro à seize).
