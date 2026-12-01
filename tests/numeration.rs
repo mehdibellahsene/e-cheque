@@ -93,3 +93,25 @@ fn spell_tens_ending_with_one_using_et_un() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_one_hundred_to_one_hundred_ninety_nine() {
+    // Arrange
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (100, "cent"),
+        (101, "cent un"),
+        (110, "cent dix"),
+        (117, "cent dix-sept"),
+        (121, "cent vingt-et-un"),
+        (180, "cent huitante"),
+        (199, "cent nonante-neuf"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
