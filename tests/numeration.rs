@@ -231,3 +231,30 @@ fn spell_seventies_as_soixante_dix_when_septante_is_disabled() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_eighties_as_quatre_vingts_when_huitante_is_disabled() {
+    // Arrange
+    let options = Options::default().huitante(false);
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (80, "quatre-vingts"),
+        (81, "quatre-vingt-un"),
+        (85, "quatre-vingt-cinq"),
+        (89, "quatre-vingt-neuf"),
+        (180, "cent quatre-vingts"),
+        (80_000, "quatre-vingt mille"),
+        (280_000, "deux cent quatre-vingt mille"),
+        (80_080, "quatre-vingt mille quatre-vingts"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers
+        .into_iter()
+        .map(|number| spelled_with(number, options))
+        .collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
