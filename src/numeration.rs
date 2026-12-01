@@ -23,7 +23,20 @@ const HUNDRED: &str = "cent";
 
 /// Écrit `number` en toutes lettres.
 pub fn spell(number: u32) -> String {
-    below_thousand(number)
+    let (thousands, rest) = (number / 1000, number % 1000);
+    match thousands {
+        0 => below_thousand(rest),
+        _ => {
+            let head = match thousands {
+                1 => "mille".to_owned(),
+                _ => format!("{} mille", simple(thousands)),
+            };
+            match rest {
+                0 => head,
+                _ => format!("{head} {}", below_thousand(rest)),
+            }
+        }
+    }
 }
 
 /// Écrit un nombre de 0 à 999.
