@@ -137,3 +137,26 @@ fn spell_hundreds_with_plural_only_when_round() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_thousands_from_one_to_nine() {
+    // Arrange
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (1000, "mille"),
+        (1001, "mille un"),
+        (1100, "mille cent"),
+        (1200, "mille deux cents"),
+        (2000, "deux mille"),
+        (2021, "deux mille vingt-et-un"),
+        (7300, "sept mille trois cents"),
+        (9999, "neuf mille neuf cent nonante-neuf"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
