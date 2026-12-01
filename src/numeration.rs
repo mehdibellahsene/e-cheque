@@ -45,19 +45,35 @@ pub struct OutOfRange(pub u32);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Options {
     septante: bool,
+    huitante: bool,
 }
 
 impl Options {
     /// Écrit « septante » si `enabled`, « soixante-dix » sinon.
     #[must_use]
     pub const fn septante(self, enabled: bool) -> Self {
-        Self { septante: enabled }
+        Self {
+            septante: enabled,
+            ..self
+        }
+    }
+
+    /// Écrit « huitante » si `enabled`, « quatre-vingts » sinon.
+    #[must_use]
+    pub const fn huitante(self, enabled: bool) -> Self {
+        Self {
+            huitante: enabled,
+            ..self
+        }
     }
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Self { septante: true }
+        Self {
+            septante: true,
+            huitante: true,
+        }
     }
 }
 
@@ -101,7 +117,7 @@ impl Speller {
         let (thousands, rest) = (number / 1000, number % 1000);
         match thousands {
             0 => self.below_thousand(rest, Position::End),
-            _ => self.followed_by(self.scaled(thousands, THOUSAND), rest),
+            _ => self.followed_by(self.scaled(thousands, THOUSAND), rest, Position::End),
         }
     }
 
@@ -110,8 +126,8 @@ impl Speller {
         let (hundreds, rest) = (number / 100, number % 100);
         let round = rest == 0 && position == Position::End;
         match hundreds {
-            0 => self.below_hundred(rest),
-            _ => self.followed_by(self.hundreds_word(hundreds, round), rest),
+            0 => self.below_hundred(rest, position),
+            _ => self.followed_by(self.hundreds_word(hundreds, round), rest, position),
         }
     }
 
@@ -134,16 +150,17 @@ impl Speller {
         }
     }
 
-    /// Ajoute à `head` le reste `rest` (de 0 à 999), séparé par une espace, sauf s'il est nul.
-    fn followed_by(&self, head: String, rest: u32) -> String {
+    /// Ajoute à `head` le reste `rest` (de 0 à 999) situé à `position`, séparé par une espace,
+    /// sauf s'il est nul.
+    fn followed_by(&self, head: String, rest: u32, position: Position) -> String {
         match rest {
             0 => head,
-            _ => format!("{head} {}", self.below_thousand(rest, Position::End)),
+            _ => format!("{head} {}", self.below_thousand(rest, position)),
         }
     }
 
-    /// Écrit un nombre de 0 à 99.
-    fn below_hundred(&self, number: u32) -> String {
+    /// Écrit un nombre de 0 à 99, situé à `position` dans le nombre complet.
+    fn below_hundred(&self, number: u32, position: Position) -> String {
         let (tens, unit) = (number / 10, number % 10);
         match number {
             0..=16 => simple(number).to_owned(),
@@ -151,8 +168,11 @@ impl Speller {
                 "{}{}{}",
                 tens_word(6),
                 link(unit),
-                self.below_hundred(10 + unit)
+                self.below_hundred(10 + unit, position)
             ),
+            80 if !self.options.huitante && position == Position::End => "quatre-vingts".to_owned(),
+            80 if !self.options.huitante => "quatre-vingt".to_owned(),
+            81..=89 if !self.options.huitante => format!("quatre-vingt-{}", simple(unit)),
             _ if unit == 0 => tens_word(tens).to_owned(),
             _ => format!("{}{}{}", tens_word(tens), link(unit), simple(unit)),
         }
