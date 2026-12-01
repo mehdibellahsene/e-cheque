@@ -53,6 +53,27 @@ pub struct Options {
 }
 
 impl Options {
+    /// Forme suisse : septante, huitante, nonante.
+    pub const SUISSE: Self = Self {
+        septante: true,
+        huitante: true,
+        nonante: true,
+    };
+
+    /// Forme belge : septante, quatre-vingts, nonante.
+    pub const BELGIQUE: Self = Self {
+        septante: true,
+        huitante: false,
+        nonante: true,
+    };
+
+    /// Forme de France : soixante-dix, quatre-vingts, quatre-vingt-dix.
+    pub const FRANCE: Self = Self {
+        septante: false,
+        huitante: false,
+        nonante: false,
+    };
+
     /// Écrit « septante » si `enabled`, « soixante-dix » sinon.
     #[must_use]
     pub const fn septante(self, enabled: bool) -> Self {
