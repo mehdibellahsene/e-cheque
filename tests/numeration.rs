@@ -16,3 +16,15 @@ fn spell_numbers_from_zero_to_sixteen() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_seventeen_to_nineteen_as_ten_plus_unit() {
+    // Arrange
+    let expected = ["dix-sept", "dix-huit", "dix-neuf"];
+
+    // Act
+    let actual: Vec<String> = (17..=19).map(spell).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
