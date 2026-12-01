@@ -49,3 +49,26 @@ fn spell_round_tens_in_swiss_form() {
     // Assert
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn spell_compound_tens_with_hyphen() {
+    // Arrange
+    let (numbers, expected): (Vec<u32>, Vec<&str>) = [
+        (22, "vingt-deux"),
+        (35, "trente-cinq"),
+        (47, "quarante-sept"),
+        (58, "cinquante-huit"),
+        (66, "soixante-six"),
+        (77, "septante-sept"),
+        (88, "huitante-huit"),
+        (99, "nonante-neuf"),
+    ]
+    .into_iter()
+    .unzip();
+
+    // Act
+    let actual: Vec<String> = numbers.into_iter().map(spell).collect();
+
+    // Assert
+    assert_eq!(actual, expected);
+}
