@@ -24,25 +24,36 @@ const HUNDRED: &str = "cent";
 /// Mot du millier.
 const THOUSAND: &str = "mille";
 
+/// Place d'un groupe de trois chiffres dans le nombre, qui décide de l'accord de « cent ».
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Position {
+    /// Le groupe termine le nombre : « deux cents ».
+    End,
+    /// Le groupe multiplie « mille », qui le suit : « deux cent mille ».
+    BeforeThousand,
+}
+
 /// Écrit `number` en toutes lettres.
 pub fn spell(number: u32) -> String {
     let (thousands, rest) = (number / 1000, number % 1000);
     match thousands {
-        0 => below_thousand(rest, true),
+        0 => below_thousand(rest, Position::End),
         _ => followed_by(scaled(thousands, THOUSAND), rest),
     }
 }
 
-/// Écrit un nombre de 0 à 999.
-fn below_thousand(number: u32, ends_number: bool) -> String {
+/// Écrit un nombre de 0 à 999, situé à `position` dans le nombre complet.
+fn below_thousand(number: u32, position: Position) -> String {
     let (hundreds, rest) = (number / 100, number % 100);
+    let round = rest == 0 && position == Position::End;
     match hundreds {
         0 => below_hundred(rest),
-        _ => followed_by(hundreds_word(hundreds, rest == 0 && ends_number), rest),
+        _ => followed_by(hundreds_word(hundreds, round), rest),
     }
 }
 
-/// Mot de la centaine, avec un « s » si elle est pile et multipliée (« deux cents »).
+/// Mot de la centaine, avec un « s » si elle est multipliée et termine le nombre
+/// (« deux cents »).
 fn hundreds_word(hundreds: u32, round: bool) -> String {
     let plural = if round && hundreds > 1 { "s" } else { "" };
     format!("{}{plural}", scaled(hundreds, HUNDRED))
@@ -53,7 +64,10 @@ fn hundreds_word(hundreds: u32, round: bool) -> String {
 fn scaled(multiplier: u32, word: &str) -> String {
     match multiplier {
         1 => word.to_owned(),
-        _ => format!("{} {word}", below_thousand(multiplier, false)),
+        _ => format!(
+            "{} {word}",
+            below_thousand(multiplier, Position::BeforeThousand)
+        ),
     }
 }
 
@@ -71,7 +85,7 @@ fn below_hundred(number: u32) -> String {
 fn followed_by(head: String, rest: u32) -> String {
     match rest {
         0 => head,
-        _ => format!("{head} {}", below_thousand(rest, true)),
+        _ => format!("{head} {}", below_thousand(rest, Position::End)),
     }
 }
 
